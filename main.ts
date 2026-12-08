@@ -1,25 +1,32 @@
-import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 
-// The houseplant's one-line review of its caretaker, in the plant's own
-// voice. 166 characters, written with no trailing newline.
-const LINE =
-  "Performance review: you water me like an apology — late, dramatic, far too much at once. I survive out of pure spite. The fern next door is thriving, and it knows it.";
+// Entry: "Your Houseplant's One-Line Review of You"
+// Angle: a survival-log diary entry. The plant is not an employee
+// filing a performance review — it is a castaway keeping a log,
+// counting the days in the corner, surviving on neglect and spite.
+// The joke lands on the watering-as-rumor image: rare, unreliable,
+// and only performed when guests are about to arrive.
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR;
 if (!outDir) {
   throw new Error("MAKEFUN_OUTPUT_DIR is not set");
 }
 
-mkdirSync(outDir, { recursive: true });
+const here = dirname(fileURLToPath(import.meta.url));
+void here;
 
-const outPath = join(outDir, "entry.txt");
-writeFileSync(outPath, LINE, "utf8");
-
-try {
-  chmodSync(outDir, 0o755);
-} catch {
-  // Directory permissions are best-effort; the file itself is what matters.
+function reviewLine(): string {
+  return "Day 214: still alive in the corner. The human waters me like a rumor — rarely, and only when someone's coming over.";
 }
 
+const line = reviewLine();
+if (line.length < 1 || line.length > 199) {
+  throw new Error(`review line must be 1-199 characters, got ${line.length}`);
+}
+
+mkdirSync(outDir, { recursive: true });
+const outPath = join(outDir, "entry.txt");
+writeFileSync(outPath, line, "utf8");
 chmodSync(outPath, 0o644);
